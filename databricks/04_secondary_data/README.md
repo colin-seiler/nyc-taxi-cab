@@ -1,0 +1,7 @@
+# 04 — Secondary data: NYC daily weather
+
+**Inputs:** stage 03, `taxi_zone_lookup.csv` and `nyc_weather_daily.csv` in `raw_tlc`. Run the bundled `download_inputs.py --reference-only` from your PC, then upload both CSVs. The script requests daily mean temperature (°C) and precipitation (mm) at Central Park coordinates 40.7812, -73.9665 from Open-Meteo historical archive, local NYC calendar dates 2019-01-31 to 2025-12-31 (previous day included). Reference zones are from TLC. Sources: https://open-meteo.com/en/docs/historical-weather-api and https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page . Open-Meteo provides gridded reanalysis, not airport-specific station observations. Record source date, model/API response metadata from the local downloader and attribution.
+
+**Why:** weather may help explain usage differences or improve fare estimates. Join once per local calendar date, verify no duplicate dates and complete coverage. Retrospective daily rain totals are used for descriptive comparisons only. For modeling, use previous-day weather as a predictor known before departure, not same-day final totals (future information). We will compare models with and without weather on identical splits. A city-wide weather proxy cannot establish causation.
+
+**Outputs:** `ref_zones`, `ref_weather`, `gold_zone_weather`, `gold_model_weather`. Record actual join coverage and model ablation results after runs; do not assert improvement before measurement.
