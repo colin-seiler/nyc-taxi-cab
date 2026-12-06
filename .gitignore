@@ -236,3 +236,12 @@ data/profiles/*
 data/*
 data.nosync/*
 data/samples/yellow_tripdata_sample.parquet
+
+# macOS
+.DS_Store
+
+# data is a symlink to data.nosync; git sees it as a file, so no trailing slash
+/data
+
+# Local-only visuals
+visuals/
