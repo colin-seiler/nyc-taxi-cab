@@ -45,8 +45,8 @@ def download(url, path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--start", default="2025-01")
-    parser.add_argument("--end", default="2025-03")
+    parser.add_argument("--start", default="2019-02")
+    parser.add_argument("--end", default="2025-12")
     parser.add_argument("--out", default="phase3_inputs")
     parser.add_argument("--reference-only", action="store_true")
     args = parser.parse_args()
