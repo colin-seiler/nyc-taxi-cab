@@ -38,8 +38,8 @@ from datetime import date
 from pathlib import Path
 import requests
 
-start_month = widget("start_month", "2025-01")
-end_month = widget("end_month", "2025-03")
+start_month = widget("start_month", "2019-02")
+end_month = widget("end_month", "2025-12")
 download_if_missing = widget("download_if_missing", "yes").lower() == "yes"
 assert re.fullmatch(r"\d{4}-\d{2}", start_month) and re.fullmatch(r"\d{4}-\d{2}", end_month)
 
