@@ -4,11 +4,9 @@ import re
 
 from pyspark.sql import functions as F
 
-
 def widget(name, default):
     dbutils.widgets.text(name, str(default))
     return dbutils.widgets.get(name).strip()
-
 
 catalog = widget("catalog", spark.sql("SELECT current_catalog()").first()[0])
 schema = widget("schema", "taxi_phase3")
@@ -28,14 +26,11 @@ EXCLUDED_2025 = [
     "2025-05-16", "2025-05-17", "2025-05-18", "2025-05-19",
 ]
 
-
 def table(name):
     return f"{namespace}.`{name}`"
 
-
 def load(name):
     return spark.table(table(name))
-
 
 def save(df, name):
     df.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(table(name))
