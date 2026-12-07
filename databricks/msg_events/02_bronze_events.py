@@ -25,10 +25,8 @@ assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, s
 namespace = f"`{catalog}`.`{schema}`"
 events_dir = f"/Volumes/{catalog}/{schema}/raw_tlc/events"
 
-
 def table(name):
     return f"{namespace}.`{name}`"
-
 
 def load(name):
     return spark.table(table(name))
@@ -36,7 +34,6 @@ def load(name):
 # COMMAND ----------
 
 # Helpers
-
 def latest_files(source):
     folder = f"{events_dir}/{source}"
     newest = {}
@@ -73,7 +70,6 @@ def text_value(value):
         return None
     return str(value)
 
-
 def column_name(name):
     if str(name) == "#":
         return "number"
@@ -86,7 +82,7 @@ def save_bronze(name, parse, source):
     for path in latest_files(source):
         rows = parse(path)
         print(f"{path} | {len(rows)} rows")
-        frames.append(rows.assign(source_file=path))
+        frames.append(rows.assign(source_file=path, source_row=range(len(rows))))
     rows = pd.concat(frames, ignore_index=True)
     rows.columns = [column_name(c) for c in rows.columns]
     assert rows.columns.is_unique, f"Column names collide after cleaning: {list(rows.columns)}"
