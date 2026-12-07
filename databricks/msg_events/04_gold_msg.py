@@ -157,5 +157,5 @@ expected_trips = spark.sql(f"""
 assert load("gold_msg_hourly").agg(F.sum("trips")).first()[0] == expected_trips, "Hourly trips don't add up to Silver"
 
 display(gold.groupBy("period", "true_coarse").count().orderBy("period", "true_coarse"))
-display(gold.select(F.min("daily_trips"), F.max("daily_trips"), F.sum(F.col("daily_trips") == 0)))
+display(gold.select(F.min("daily_trips"), F.max("daily_trips"), F.sum((F.col("daily_trips") == 0).cast("int")).alias("zero_trip_days")))
 display(gold.where("no_fans").select("service_date", "events_held", "true_events", "true_coarse").orderBy("service_date"))
