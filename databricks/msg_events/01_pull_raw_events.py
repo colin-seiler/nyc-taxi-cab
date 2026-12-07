@@ -1,5 +1,5 @@
 # Databricks notebook source
-# MSG events, step 1: Databricks requests each event source and saves the response unedited to the volume.
+# Setup
 import re
 import requests
 
@@ -17,10 +17,8 @@ assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, s
 volume = f"/Volumes/{catalog}/{schema}/raw_tlc"
 events_dir = f"{volume}/events"
 
-# Wikipedia refuses requests without a descriptive User-Agent. Generic project name, no personal details.
 USER_AGENT = "nyc-taxi-msg-events/0.1 (university course project)"
 
-# The setlist.fm API key lives in a Databricks secret scope, never in this notebook or git.
 SECRET_SCOPE = "msg_events"
 SECRET_NAME = "setlistfm_api_key"
 
@@ -60,10 +58,7 @@ if key is None:
 
 # COMMAND ----------
 
-# Shared pull helpers
-# Each response is written byte for byte as events/<source>/<name>_pulled_<date>.<ext>.
-# A name already on the volume is not requested again, so reruns cost no requests.
-# Set the repull widget to "yes" to take a fresh snapshot; Bronze reads the newest file per name.
+# Pull helpers
 
 import json
 import os
@@ -84,7 +79,7 @@ def existing_snapshot(source, name):
 
 def fetch(url, headers, pause):
     response = requests.get(url, headers={"User-Agent": USER_AGENT, **headers}, timeout=60)
-    time.sleep(pause)  # every site here limits request rates
+    time.sleep(pause)
     response.raise_for_status()
     return response.content
 
@@ -167,7 +162,7 @@ EARLIEST = "2019-02-01"
 
 
 def iso_day(event_date):
-    day, month, year = event_date.split("-")  # setlist.fm dates are dd-MM-yyyy
+    day, month, year = event_date.split("-")
     return f"{year}-{month}-{day}"
 
 
@@ -187,7 +182,6 @@ while True:
     if not days:
         break
     newest, oldest = max(days), min(days)
-    # The stop rule only works if pages run newest to oldest.
     assert newest <= previous_oldest, f"Page {page} is out of date order"
     print(path, "|", oldest, "to", newest)
     if newest < EARLIEST or page * data["itemsPerPage"] >= data["total"]:
