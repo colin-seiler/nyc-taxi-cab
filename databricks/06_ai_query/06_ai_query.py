@@ -142,15 +142,11 @@ for version, prompt in prompts.items():
     save(replies, f"ai_{version}_raw")
     raw = load(f"ai_{version}_raw")
 
-    # With failOnError => false, reply has two fields: response and errorMessage. The docs do not say whether
-    # response is a JSON string or an already-parsed struct when responseFormat is set, so accept either.
-    response = F.col("reply.response")
-    if not isinstance(raw.schema["reply"].dataType["response"].dataType, T.StringType):
-        response = F.to_json(response)
-
+    # With failOnError => false, reply is a struct: result (the JSON reply as a string) and errorMessage.
+    # The Databricks docs call the first field "response", but a test run on our workspace returned "result".
     review = (
         raw
-        .select("*", response.alias("ai_json"), F.col("reply.errorMessage").alias("ai_error"))
+        .select("*", F.col("reply.result").alias("ai_json"), F.col("reply.errorMessage").alias("ai_error"))
         .drop("reply")
         .withColumn("ai", F.from_json("ai_json", reply_schema))
         .select(
