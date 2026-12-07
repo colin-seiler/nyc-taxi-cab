@@ -40,14 +40,18 @@ PROFILES_SQL = """
         WHERE period = 'reference' AND NOT excluded_day AND size(events_held) = 0
     ),
     by_hour AS (
-        SELECT weekday, pos, avg(share) AS mean_share, count(*) AS n_days
+        SELECT weekday, pos, percentile(share, 0.5) AS median_share, count(*) AS n_days
         FROM no_event_days LATERAL VIEW posexplode(hourly_shares) hours AS pos, share
         GROUP BY weekday, pos
+    ),
+    rescaled AS (
+        SELECT *, median_share / sum(median_share) OVER (PARTITION BY weekday) AS profile_share
+        FROM by_hour
     )
     SELECT weekday,
            max(n_days) AS n_days,
-           transform(array_sort(collect_list(struct(pos, mean_share))), x -> x.mean_share) AS profile_shares
-    FROM by_hour
+           transform(array_sort(collect_list(struct(pos, profile_share))), x -> x.profile_share) AS profile_shares
+    FROM rescaled
     GROUP BY weekday
 """
 
