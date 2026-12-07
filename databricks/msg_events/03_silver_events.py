@@ -4,7 +4,6 @@ import re
 
 from pyspark.sql import functions as F
 
-
 def widget(name, default):
     dbutils.widgets.text(name, str(default))
     return dbutils.widgets.get(name).strip()
@@ -20,10 +19,8 @@ spark.conf.set("spark.sql.session.timeZone", "UTC")
 
 FIRST_DAY, LAST_DAY = "2019-02-01", "2025-12-31"
 
-
 def table(name):
     return f"{namespace}.`{name}`"
-
 
 def load(name):
     return spark.table(table(name))
