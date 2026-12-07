@@ -113,9 +113,12 @@ for source, file_prefix in SOURCES:
         for field in raw.schema.fields:
             name = field.name.lower()
             column = F.col(f"`{field.name}`")
-            if isinstance(field.dataType, (T.TimestampType, T.TimestampNTZType, T.DateType)) or name.endswith("_datetime"):
+            # Some months store an all-empty column with no type (e.g. wav_match_flag in Feb 2019), so the name decides.
+            if name.endswith("_flag"):
+                column = column.cast("string")
+            elif isinstance(field.dataType, (T.TimestampType, T.TimestampNTZType, T.DateType)) or name.endswith("_datetime"):
                 column = column.cast("timestamp_ntz")
-            elif isinstance(field.dataType, T.NumericType): 
+            elif isinstance(field.dataType, (T.NumericType, T.NullType)):
                 column = column.cast("long" if name in ID_COLUMNS else "double")
             else:
                 column = column.cast("string")
