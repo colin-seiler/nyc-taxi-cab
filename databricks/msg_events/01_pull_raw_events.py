@@ -5,11 +5,9 @@ import requests
 
 from msg_config import FIRST_DAY, SEASON_START_YEARS, TOURNAMENT_YEARS
 
-
 def widget(name, default):
     dbutils.widgets.text(name, str(default))
     return dbutils.widgets.get(name).strip()
-
 
 catalog = widget("catalog", spark.sql("SELECT current_catalog()").first()[0])
 schema = widget("schema", "taxi_phase3")
@@ -23,7 +21,6 @@ USER_AGENT = "nyc-taxi-msg-events/0.1 (university course project)"
 
 SECRET_SCOPE = "msg_events"
 SECRET_NAME = "setlistfm_api_key"
-
 
 def setlist_key():
     try:
@@ -70,7 +67,6 @@ from datetime import date
 pull_date = date.today().isoformat()
 repull = widget("repull", "no") == "yes"
 
-
 def existing_snapshot(source, name):
     folder = f"{events_dir}/{source}"
     if not os.path.isdir(folder):
@@ -78,13 +74,11 @@ def existing_snapshot(source, name):
     matches = sorted(f for f in os.listdir(folder) if f.startswith(f"{name}_pulled_"))
     return f"{folder}/{matches[-1]}" if matches else None
 
-
 def fetch(url, headers, pause):
     response = requests.get(url, headers={"User-Agent": USER_AGENT, **headers}, timeout=60)
     time.sleep(pause)
     response.raise_for_status()
     return response.content
-
 
 def pull(source, name, url, ext, headers=None, pause=1.0):
     snapshot = existing_snapshot(source, name)
@@ -96,7 +90,6 @@ def pull(source, name, url, ext, headers=None, pause=1.0):
     with open(path, "wb") as f:
         f.write(content)
     return path
-
 
 def read_text(path):
     with open(path, encoding="utf-8") as f:
@@ -162,11 +155,9 @@ assert key, "Put the setlist.fm key in the msg_events secret scope first"
 SETLIST_HEADERS = {"x-api-key": key, "Accept": "application/json"}
 EARLIEST = FIRST_DAY.isoformat()
 
-
 def iso_day(event_date):
     day, month, year = event_date.split("-")
     return f"{year}-{month}-{day}"
-
 
 concert_files = []
 previous_oldest = "9999-12-31"

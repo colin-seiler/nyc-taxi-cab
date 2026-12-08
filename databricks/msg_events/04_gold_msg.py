@@ -18,7 +18,6 @@ assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, s
 namespace = f"`{catalog}`.`{schema}`"
 spark.conf.set("spark.sql.session.timeZone", "UTC")
 
-
 def table(name):
     return f"{namespace}.`{name}`"
 

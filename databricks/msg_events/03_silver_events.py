@@ -10,7 +10,6 @@ def widget(name, default):
     dbutils.widgets.text(name, str(default))
     return dbutils.widgets.get(name).strip()
 
-
 catalog = widget("catalog", spark.sql("SELECT current_catalog()").first()[0])
 schema = widget("schema", "taxi_phase3")
 assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, schema)), \
@@ -18,7 +17,6 @@ assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, s
 
 namespace = f"`{catalog}`.`{schema}`"
 spark.conf.set("spark.sql.session.timeZone", "UTC")
-
 
 def table(name):
     return f"{namespace}.`{name}`"
