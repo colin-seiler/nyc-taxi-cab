@@ -51,7 +51,7 @@ for fmt in load("gold_msg_prompt_formats").collect():
         WHERE p.period = 'test' AND p.label_set = '{fmt.label_set}' {month_filter}
           AND NOT EXISTS (
               SELECT 1 FROM {table('gold_msg_ai_raw')} r
-              WHERE r.service_date = p.service_date AND r.label_set = p.label_set AND r.parsed_ok
+              WHERE r.service_date = p.service_date AND r.label_set = p.label_set AND r.prompt = p.prompt AND r.parsed_ok
           )
     """)
     todo.createOrReplaceTempView("todo")
@@ -102,26 +102,35 @@ display(spark.sql(f"""
     GROUP BY ai_error
 """))
 if calls:
-    answered = load("gold_msg_ai_raw").where("parsed_ok").select("service_date", "label_set").distinct().count()
-    remaining = load("gold_msg_prompts").where("period = 'test'").count() - answered
+    remaining = spark.sql(f"""
+        SELECT count(*) FROM {table('gold_msg_prompts')} p
+        WHERE p.period = 'test' AND NOT EXISTS (
+            SELECT 1 FROM {table('gold_msg_ai_raw')} r
+            WHERE r.service_date = p.service_date AND r.label_set = p.label_set AND r.prompt = p.prompt AND r.parsed_ok
+        )
+    """).first()[0]
     print(f"{calls} calls in {wall_seconds:.0f} s, {wall_seconds / calls:.2f} s per call")
     print(f"{remaining} test prompts still without a parsed reply: about {remaining * wall_seconds / calls / 60:.0f} minutes at this rate")
 
 # COMMAND ----------
 
-# One row per day: latest parsed answers next to the truth
+# One row per day: latest parsed answers to the current prompts next to the truth
 
 spark.sql(f"""
     CREATE OR REPLACE TABLE {table('gold_msg_ai_review')} AS
     WITH latest AS (
-        SELECT service_date, label_set, ai_json,
-               row_number() OVER (PARTITION BY service_date, label_set ORDER BY called_at DESC) AS rn
-        FROM {table('gold_msg_ai_raw')}
-        WHERE parsed_ok
+        SELECT r.service_date, r.label_set, r.ai_json,
+               row_number() OVER (PARTITION BY r.service_date, r.label_set ORDER BY r.called_at DESC) AS rn
+        FROM {table('gold_msg_ai_raw')} r
+        JOIN {table('gold_msg_prompts')} p
+          ON p.service_date = r.service_date AND p.label_set = r.label_set AND p.prompt = r.prompt
+        WHERE r.parsed_ok
     )
     SELECT d.service_date, d.weekday, d.no_fans, d.events_held,
            d.true_events, from_json(det.ai_json, 'events array<string>').events AS ai_events,
-           d.true_coarse, from_json(co.ai_json, 'label string').label AS ai_coarse
+           d.true_coarse, from_json(co.ai_json, 'label string').label AS ai_coarse,
+           from_json(det.ai_json, 'reasoning string').reasoning AS detailed_reasoning,
+           from_json(co.ai_json, 'reasoning string').reasoning AS coarse_reasoning
     FROM {table('gold_msg_days')} d
     JOIN latest det ON det.service_date = d.service_date AND det.label_set = 'detailed' AND det.rn = 1
     JOIN latest co ON co.service_date = d.service_date AND co.label_set = 'coarse' AND co.rn = 1
