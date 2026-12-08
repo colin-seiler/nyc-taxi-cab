@@ -66,7 +66,8 @@ PROMPTS_SQL = """
     SELECT d.service_date, d.weekday, d.period, q.label_set,
            concat(
                {intro}, '\\n\\n',
-               'Median ', d.weekday, ' with no event:\\n', {normal_row}, '\\n\\n',
+               'Median ', d.weekday, ' with no event:\\n', {normal_row}, '\\n',
+               'Days with no event do vary slightly hour to hour.\\n\\n',
                'This ', d.weekday, ':\\n', {day_row}, '\\n\\n',
                q.question
            ) AS prompt
