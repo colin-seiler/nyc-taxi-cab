@@ -31,7 +31,7 @@ def save(df, name):
 HOURS = ["6am", "7am", "8am", "9am", "10am", "11am", "12pm", "1pm", "2pm", "3pm", "4pm", "5pm",
          "6pm", "7pm", "8pm", "9pm", "10pm", "11pm", "12am", "1am", "2am", "3am", "4am", "5am"]
 
-INTRO = "Hourly share of pickups at Penn Station / Madison Square Garden, 6am to 6am, compared with the median"
+INTRO = "Hourly share of pickups (%) at Penn Station / Madison Square Garden, 6am to 6am."
 
 LABELS = (
     "Possible events at Madison Square Garden:\n"
@@ -45,8 +45,7 @@ LABELS = (
 QUESTIONS = {
     "detailed": (
         LABELS + "\n\n"
-        "Which of these took place at Madison Square Garden on this day? "
-        "Answer NONE if none did. "
+        "Which of these took place at Madison Square Garden on this day? Answer NONE if none did. "
         "You may list more than one."
     ),
     "coarse": (
@@ -60,15 +59,16 @@ def sql_text(text):
 
 hour_labels = "array(" + ", ".join(f"'{h}'" for h in HOURS) + ")"
 
-def gap_row(shares, medians):
-    gaps = f"zip_with({shares}, {medians}, (s, m) -> round((s - m) * 100, 1) + 0.0)"
-    return f"concat_ws(', ', zip_with({hour_labels}, {gaps}, (h, g) -> concat(h, ' ', format_string('%+.1f', g))))"
+def hour_row(shares):
+    return f"concat_ws(', ', zip_with({hour_labels}, {shares}, (h, s) -> concat(h, ' ', format_string('%.1f', s * 100), '%')))"
 
 PROMPTS_SQL = """
     SELECT d.service_date, d.weekday, d.period, q.label_set,
            concat(
-               {intro}, ' ', d.weekday, ' with no event (percentage points):\\n', {gap_row}, '\\n',
+               {intro}, '\\n\\n',
+               'Median ', d.weekday, ' with no event:\\n', {normal_row}, '\\n',
                'Days with no event do vary slightly hour to hour.\\n\\n',
+               'This ', d.weekday, ':\\n', {day_row}, '\\n\\n',
                q.question
            ) AS prompt
     FROM {days} d
@@ -78,7 +78,8 @@ PROMPTS_SQL = """
 
 prompts = spark.sql(PROMPTS_SQL.format(
     intro=sql_text(INTRO),
-    gap_row=gap_row("d.hourly_shares", "p.profile_shares"),
+    normal_row=hour_row("p.profile_shares"),
+    day_row=hour_row("d.hourly_shares"),
     days=table("gold_msg_days"),
     profiles=table("gold_msg_profiles"),
     questions=", ".join(f"('{name}', {sql_text(text)})" for name, text in QUESTIONS.items()),
