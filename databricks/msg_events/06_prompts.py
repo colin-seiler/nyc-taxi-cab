@@ -45,7 +45,8 @@ LABELS = (
 QUESTIONS = {
     "detailed": (
         LABELS + "\n\n"
-        "Which of these took place at Madison Square Garden on this day? Answer NONE if none did. "
+        "Which of these took place at Madison Square Garden on this day? Pay close attention to the hour the peak happens. "
+        "Answer NONE if none did. "
         "You may list more than one."
     ),
     "coarse": (
