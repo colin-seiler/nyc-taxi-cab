@@ -2,7 +2,8 @@
 # Setup
 import json
 import re
-from datetime import date
+
+from msg_config import N_DAYS
 
 def widget(name, default):
     dbutils.widgets.text(name, str(default))
@@ -14,9 +15,6 @@ assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, s
     "Use simple catalog/schema names"
 
 namespace = f"`{catalog}`.`{schema}`"
-
-FIRST_DAY, LAST_DAY = date(2019, 2, 1), date(2025, 12, 31)
-N_DAYS = (LAST_DAY - FIRST_DAY).days + 1
 
 def table(name):
     return f"{namespace}.`{name}`"

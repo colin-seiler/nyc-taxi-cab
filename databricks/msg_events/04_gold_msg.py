@@ -4,6 +4,8 @@ import re
 
 from pyspark.sql import functions as F
 
+from msg_config import EXCLUDED_REFERENCE_DAYS, FIRST_DAY, LAST_DAY, N_DAYS, N_MONTHS, N_TEST_DAYS, REFERENCE_YEAR, ZONE
+
 def widget(name, default):
     dbutils.widgets.text(name, str(default))
     return dbutils.widgets.get(name).strip()
@@ -16,15 +18,6 @@ assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, s
 namespace = f"`{catalog}`.`{schema}`"
 spark.conf.set("spark.sql.session.timeZone", "UTC")
 
-ZONE = 186
-FIRST_DAY, LAST_DAY = "2019-02-01", "2025-12-31"
-
-EXCLUDED_2025 = [
-    "2025-01-01", "2025-01-20", "2025-02-17", "2025-05-26", "2025-07-04", "2025-09-01",
-    "2025-11-26", "2025-11-27", "2025-11-30",
-    "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27", "2025-12-28", "2025-12-29", "2025-12-30", "2025-12-31",
-    "2025-05-16", "2025-05-17", "2025-05-18", "2025-05-19",
-]
 
 def table(name):
     return f"{namespace}.`{name}`"
@@ -48,7 +41,8 @@ months = spark.sql(f"""
 """).collect()
 for row in months:
     print(row)
-    assert (row.months, row.first, row.last) == (83, "2019-02", "2025-12"), f"{row.source} does not cover Feb 2019 to Dec 2025"
+    expected = (N_MONTHS, FIRST_DAY.strftime("%Y-%m"), LAST_DAY.strftime("%Y-%m"))
+    assert (row.months, row.first, row.last) == expected, f"{row.source} does not cover {FIRST_DAY} to {LAST_DAY}"
 
 # COMMAND ----------
 
@@ -118,8 +112,8 @@ DAYS_SQL = """
                ELSE 'TWO_EVENTS'
            END AS true_coarse,
            coalesce(e.no_fans, false) AS no_fans,
-           IF(year(d.service_date) = 2025, 'reference', 'test') AS period,
-           year(d.service_date) = 2025 AND d.service_date IN ({excluded}) AS excluded_day
+           IF(year(d.service_date) = {reference_year}, 'reference', 'test') AS period,
+           year(d.service_date) = {reference_year} AND d.service_date IN ({excluded}) AS excluded_day
     FROM days d
     LEFT JOIN events e ON e.event_date = d.service_date
 """
@@ -127,7 +121,8 @@ DAYS_SQL = """
 days = spark.sql(DAYS_SQL.format(
     hourly=table("gold_msg_hourly"),
     events=table("silver_msg_events"),
-    excluded=", ".join(f"DATE'{day}'" for day in EXCLUDED_2025),
+    excluded=", ".join(f"DATE'{day}'" for day in EXCLUDED_REFERENCE_DAYS),
+    reference_year=REFERENCE_YEAR,
 ))
 save(days, "gold_msg_days")
 gold = load("gold_msg_days")
@@ -136,10 +131,10 @@ gold = load("gold_msg_days")
 
 # 4.4 Checks
 
-assert gold.count() == 2526, gold.count()
-assert gold.where("period = 'test'").count() == 2161
+assert gold.count() == N_DAYS, gold.count()
+assert gold.where("period = 'test'").count() == N_TEST_DAYS
 assert gold.where("size(hourly_trips) <> 24").count() == 0
-assert gold.where("excluded_day").count() == len(EXCLUDED_2025)
+assert gold.where("excluded_day").count() == len(EXCLUDED_REFERENCE_DAYS)
 
 expected_trips = spark.sql(f"""
     SELECT count(*) AS n FROM (

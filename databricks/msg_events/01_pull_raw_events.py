@@ -3,6 +3,8 @@
 import re
 import requests
 
+from msg_config import FIRST_DAY, SEASON_START_YEARS, TOURNAMENT_YEARS
+
 
 def widget(name, default):
     dbutils.widgets.text(name, str(default))
@@ -106,13 +108,13 @@ def read_text(path):
 
 knicks_files = [
     pull("knicks", f"{year}_games", f"https://www.basketball-reference.com/teams/NYK/{year}_games.html", "html", pause=6)
-    for year in range(2019, 2027)
+    for year in [start + 1 for start in SEASON_START_YEARS]
 ]
 for path in knicks_files:
     html = read_text(path)
     assert 'id="games"' in html, f"No schedule table in {path}"
     print(path, "| playoffs table" if 'id="games_playoffs"' in html else "| no playoffs")
-assert len(knicks_files) == 8
+assert len(knicks_files) == len(SEASON_START_YEARS)
 
 # COMMAND ----------
 
@@ -120,12 +122,12 @@ assert len(knicks_files) == 8
 
 rangers_files = [
     pull("rangers", f"{year - 1}{year}", f"https://api-web.nhle.com/v1/club-schedule-season/NYR/{year - 1}{year}", "json")
-    for year in range(2019, 2027)
+    for year in [start + 1 for start in SEASON_START_YEARS]
 ]
 for path in rangers_files:
     with open(path) as f:
         print(path, "|", len(json.load(f)["games"]), "games")
-assert len(rangers_files) == 8
+assert len(rangers_files) == len(SEASON_START_YEARS)
 
 # COMMAND ----------
 
@@ -134,15 +136,15 @@ assert len(rangers_files) == 8
 WIKI = "https://en.wikipedia.org/wiki/"
 big_east_files = [
     pull("big_east", str(year), f"{WIKI}{year}_Big_East_men%27s_basketball_tournament", "html")
-    for year in range(2019, 2026)
+    for year in TOURNAMENT_YEARS
 ]
 ncaa_files = [
     pull("ncaa", str(year), f"{WIKI}{year}_NCAA_Division_I_men%27s_basketball_tournament", "html")
-    for year in range(2019, 2026)
+    for year in TOURNAMENT_YEARS
 ]
 for path in big_east_files + ncaa_files:
     print(path, "|", read_text(path).count("Madison Square Garden"), "mentions of Madison Square Garden")
-assert len(big_east_files) == 7 and len(ncaa_files) == 7
+assert len(big_east_files) == len(TOURNAMENT_YEARS) and len(ncaa_files) == len(TOURNAMENT_YEARS)
 
 # COMMAND ----------
 
@@ -158,7 +160,7 @@ print(ufc_file, "|", read_text(ufc_file).count("Madison Square Garden"), "mentio
 key = setlist_key()
 assert key, "Put the setlist.fm key in the msg_events secret scope first"
 SETLIST_HEADERS = {"x-api-key": key, "Accept": "application/json"}
-EARLIEST = "2019-02-01"
+EARLIEST = FIRST_DAY.isoformat()
 
 
 def iso_day(event_date):
@@ -189,5 +191,5 @@ while True:
     previous_oldest = oldest
     page += 1
 
-assert oldest < EARLIEST, "Pull stopped before reaching Feb 1, 2019"
+assert oldest < EARLIEST, f"Pull stopped before reaching {EARLIEST}"
 print(len(concert_files), "pages of", data["total"], "setlists in total at the venue")

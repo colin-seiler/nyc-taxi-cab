@@ -4,6 +4,8 @@ import re
 
 from pyspark.sql import functions as F
 
+from msg_config import FIRST_DAY, LAST_DAY
+
 def widget(name, default):
     dbutils.widgets.text(name, str(default))
     return dbutils.widgets.get(name).strip()
@@ -17,7 +19,6 @@ assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, s
 namespace = f"`{catalog}`.`{schema}`"
 spark.conf.set("spark.sql.session.timeZone", "UTC")
 
-FIRST_DAY, LAST_DAY = "2019-02-01", "2025-12-31"
 
 def table(name):
     return f"{namespace}.`{name}`"
