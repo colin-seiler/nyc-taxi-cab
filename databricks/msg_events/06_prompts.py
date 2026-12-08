@@ -51,7 +51,7 @@ QUESTIONS = {
     ),
     "coarse": (
         "How many events took place at Madison Square Garden on this day: "
-        "NONE, EVENT (one), or TWO_EVENTS (two or more)?"
+        "NONE, EVENT (one), or TWO_EVENTS (two or more)? Pay close attention to the hour the peak happens."
     ),
 }
 
