@@ -31,11 +31,7 @@ def save(df, name):
 HOURS = ["6am", "7am", "8am", "9am", "10am", "11am", "12pm", "1pm", "2pm", "3pm", "4pm", "5pm",
          "6pm", "7pm", "8pm", "9pm", "10pm", "11pm", "12am", "1am", "2am", "3am", "4am", "5am"]
 
-INTRO = (
-    "Below are taxi and rideshare pickups in one New York City taxi zone, Penn Station / Madison Square Garden, "
-    "for a single day. The day runs from 6am to 6am the next morning. "
-    "Each number is that hour's share of the day's pickups, in percent."
-)
+INTRO = "Hourly share of pickups (%) at Penn Station / Madison Square Garden, 6am to 6am."
 
 LABELS = (
     "Possible events at Madison Square Garden:\n"
@@ -70,7 +66,7 @@ PROMPTS_SQL = """
     SELECT d.service_date, d.weekday, d.period, q.label_set,
            concat(
                {intro}, '\\n\\n',
-               'A normal ', d.weekday, ' with no event at Madison Square Garden:\\n', {normal_row}, '\\n\\n',
+               'Median ', d.weekday, ' with no event:\\n', {normal_row}, '\\n\\n',
                'This ', d.weekday, ':\\n', {day_row}, '\\n\\n',
                q.question
            ) AS prompt
@@ -100,12 +96,13 @@ DETAILED_FORMAT = {
         "schema": {
             "type": "object",
             "properties": {
+                "reasoning": {"type": "string"},
                 "events": {
                     "type": "array",
                     "items": {"type": "string", "enum": ["KNICKS_GAME", "RANGERS_GAME", "CONCERT", "OTHER", "NONE"]},
                 },
             },
-            "required": ["events"],
+            "required": ["reasoning", "events"],
             "additionalProperties": False,
         },
     },
@@ -118,8 +115,11 @@ COARSE_FORMAT = {
         "strict": True,
         "schema": {
             "type": "object",
-            "properties": {"label": {"type": "string", "enum": ["NONE", "EVENT", "TWO_EVENTS"]}},
-            "required": ["label"],
+            "properties": {
+                "reasoning": {"type": "string"},
+                "label": {"type": "string", "enum": ["NONE", "EVENT", "TWO_EVENTS"]},
+            },
+            "required": ["reasoning", "label"],
             "additionalProperties": False,
         },
     },
@@ -127,8 +127,8 @@ COARSE_FORMAT = {
 
 formats = spark.createDataFrame(
     [
-        ("detailed", json.dumps(DETAILED_FORMAT), "events array<string>"),
-        ("coarse", json.dumps(COARSE_FORMAT), "label string"),
+        ("detailed", json.dumps(DETAILED_FORMAT), "reasoning string, events array<string>"),
+        ("coarse", json.dumps(COARSE_FORMAT), "reasoning string, label string"),
     ],
     "label_set string, response_format string, reply_schema string",
 )
