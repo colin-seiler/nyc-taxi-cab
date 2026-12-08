@@ -2,6 +2,7 @@
 # Setup
 import json
 import re
+from datetime import date
 
 def widget(name, default):
     dbutils.widgets.text(name, str(default))
@@ -13,6 +14,9 @@ assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in (catalog, s
     "Use simple catalog/schema names"
 
 namespace = f"`{catalog}`.`{schema}`"
+
+FIRST_DAY, LAST_DAY = date(2019, 2, 1), date(2025, 12, 31)
+N_DAYS = (LAST_DAY - FIRST_DAY).days + 1
 
 def table(name):
     return f"{namespace}.`{name}`"
@@ -137,7 +141,7 @@ save(formats, "gold_msg_prompt_formats")
 # 6.4 Checks and one rendered prompt per label set
 
 stored = load("gold_msg_prompts")
-assert stored.count() == 2526 * 2
+assert stored.count() == N_DAYS * len(QUESTIONS)
 assert stored.where("prompt IS NULL").count() == 0
 assert stored.where("prompt RLIKE '20[12][0-9]'").count() == 0, "A prompt contains a year"
 
