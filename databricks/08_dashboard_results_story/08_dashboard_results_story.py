@@ -20,14 +20,11 @@ spark.sql(f"CREATE SCHEMA IF NOT EXISTS {namespace}")
 # TLC timestamps are local wall-clock times. A UTC session time zone stops Spark from shifting them.
 spark.conf.set("spark.sql.session.timeZone", "UTC")
 
-
 def table(name):
     return f"{namespace}.`{name}`"
 
-
 def load(name):
     return spark.table(table(name))
-
 
 def save(df, name):
     df.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(table(name))
