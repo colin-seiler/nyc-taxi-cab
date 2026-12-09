@@ -52,6 +52,8 @@ nyc-taxi-cab/
 │   ├── analytics_results_yellow.txt
 │   └── analytics_results_rideshare.txt
 ├── figures/
+│   ├── phase2/
+│   └── presentation/
 ├── notebooks/
 │   └── phase2_analysis.ipynb
 ├── src/
