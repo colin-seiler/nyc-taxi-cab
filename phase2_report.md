@@ -96,8 +96,8 @@ Each figure below is shown for both datasets side by side so Yellow Taxi and rid
 
 ### 5.1 Trips by Pickup Hour
 
-![Yellow Taxi Trips by Pickup Hour](figures/yellow_trips_by_hour.png)
-![Rideshare Trips by Pickup Hour](figures/rideshare_trips_by_hour.png)
+![Yellow Taxi Trips by Pickup Hour](figures/phase2/yellow_trips_by_hour.png)
+![Rideshare Trips by Pickup Hour](figures/phase2/rideshare_trips_by_hour.png)
 
 **Figure 1. Trip counts by pickup hour, Yellow Taxi (top) and rideshare (bottom).**
 
@@ -105,8 +105,8 @@ Demand was lowest during the early morning for both services, bottoming out at 4
 
 ### 5.2 Trips by Weekday
 
-![Yellow Taxi Trips by Weekday](figures/yellow_trips_by_weekday.png)
-![Rideshare Trips by Weekday](figures/rideshare_trips_by_weekday.png)
+![Yellow Taxi Trips by Weekday](figures/phase2/yellow_trips_by_weekday.png)
+![Rideshare Trips by Weekday](figures/phase2/rideshare_trips_by_weekday.png)
 
 **Figure 2. Trip counts by weekday, Yellow Taxi (top) and rideshare (bottom).**
 
@@ -114,8 +114,8 @@ Thursday was the busiest day for Yellow Taxi and Sunday the slowest, consistent 
 
 ### 5.3 Daily Trips (2019–2025)
 
-![Daily Yellow Taxi Trips](figures/yellow_daily_trip_counts.png)
-![Daily Rideshare Trips](figures/rideshare_daily_trip_counts.png)
+![Daily Yellow Taxi Trips](figures/phase2/yellow_daily_trip_counts.png)
+![Daily Rideshare Trips](figures/phase2/rideshare_daily_trip_counts.png)
 
 **Figure 3. Daily trip counts, Yellow Taxi (top) and rideshare (bottom).**
 
@@ -123,8 +123,8 @@ The daily series makes the project's expanded scale especially visible. Both dat
 
 ### 5.4 Distribution of Trip Distance
 
-![Yellow Taxi Trip Distance Distribution](figures/yellow_trip_distance_distribution.png)
-![Rideshare Trip Distance Distribution](figures/rideshare_trip_distance_distribution.png)
+![Yellow Taxi Trip Distance Distribution](figures/phase2/yellow_trip_distance_distribution.png)
+![Rideshare Trip Distance Distribution](figures/phase2/rideshare_trip_distance_distribution.png)
 
 **Figure 4. Distribution of trip distance as a percentage of each dataset's own trips, Yellow Taxi (top) and rideshare (bottom).**
 
@@ -132,8 +132,8 @@ Values are shown as a percentage of each dataset's own trips rather than raw cou
 
 ### 5.5 Distribution of Trip Duration
 
-![Yellow Taxi Trip Duration Distribution](figures/yellow_trip_duration_distribution.png)
-![Rideshare Trip Duration Distribution](figures/rideshare_trip_duration_distribution.png)
+![Yellow Taxi Trip Duration Distribution](figures/phase2/yellow_trip_duration_distribution.png)
+![Rideshare Trip Duration Distribution](figures/phase2/rideshare_trip_duration_distribution.png)
 
 **Figure 5. Distribution of trip duration, normalized, Yellow Taxi (top) and rideshare (bottom)**
 
@@ -141,8 +141,8 @@ As in Figure 4, values are shown as a percentage of each dataset's own trips so 
 
 ### 5.6 Trip Distance and Fare Amount
 
-![Yellow Taxi: Trip Distance vs Fare](figures/yellow_distance_vs_fare_hexbin.png)
-![Rideshare: Trip Distance vs Fare](figures/rideshare_distance_vs_fare_hexbin.png)
+![Yellow Taxi: Trip Distance vs Fare](figures/phase2/yellow_distance_vs_fare_hexbin.png)
+![Rideshare: Trip Distance vs Fare](figures/phase2/rideshare_distance_vs_fare_hexbin.png)
 
 **Figure 6. Density-based view of trip distance and fare amount, Yellow Taxi (top) and rideshare (bottom).**
 
@@ -150,8 +150,8 @@ Fare amount generally increases as trip distance increases in both datasets. The
 
 ### 5.7 Average Fare by Trip Distance
 
-![Average Yellow Taxi Fare by Trip Distance](figures/yellow_avg_fare_by_distance.png)
-![Average Rideshare Fare by Trip Distance](figures/rideshare_avg_fare_by_distance.png)
+![Average Yellow Taxi Fare by Trip Distance](figures/phase2/yellow_avg_fare_by_distance.png)
+![Average Rideshare Fare by Trip Distance](figures/phase2/rideshare_avg_fare_by_distance.png)
 
 **Figure 7. Average fare by trip-distance group, Yellow Taxi (top) and rideshare (bottom).**
 
@@ -169,8 +169,8 @@ Trip distance is one of the strongest variables related to fare amount in both d
 
 ### 5.8 Top Pickup Locations
 
-![Top Yellow Taxi Pickup Locations](figures/yellow_top_pickup_locations.png)
-![Top Rideshare Pickup Locations](figures/rideshare_top_pickup_locations.png)
+![Top Yellow Taxi Pickup Locations](figures/phase2/yellow_top_pickup_locations.png)
+![Top Rideshare Pickup Locations](figures/phase2/rideshare_top_pickup_locations.png)
 
 **Figure 8. Top 10 pickup zones, normalized, Yellow Taxi (top) and rideshare (bottom).**
 
@@ -190,7 +190,7 @@ The datasets contain both trip distance and fare information for hundreds of mil
 
 ### Evidence
 
-![Correlation Structure: Yellow Taxi vs. Rideshare](figures/result_correlation_structure.png)
+![Correlation Structure: Yellow Taxi vs. Rideshare](figures/phase2/result_correlation_structure.png)
 
 **Figure 9. Pearson correlation between key trip variables, Yellow Taxi vs. rideshare.**
 
@@ -208,19 +208,19 @@ The results show a strong positive relationship between trip distance and fare i
 
 ### Multi-Year Trends
 
-![Rideshare vs. Yellow Taxi: Trip Volume by Year](figures/result_trip_volume_by_year.png)
+![Rideshare vs. Yellow Taxi: Trip Volume by Year](figures/phase2/result_trip_volume_by_year.png)
 
 **Figure 10. Annual trip volume, Yellow Taxi vs. rideshare, 2019–2025.**
 
 Both services lost more than two-thirds of their trip volume in 2020, but rideshare recovered faster and has grown every year since, reaching 243,513,002 trips in 2025 versus 216,992,181 in 2019. Yellow Taxi has only partially recovered, reaching 44,025,133 trips in 2025 versus 75,584,188 in 2019, almost half of it's pre-pandemic totals. It will be worth examining total subway trip counts against this data to see if more New Yorkers are shifting towards the subway. 
 
-![Average Tip by Year](figures/result_avg_tip_by_year.png)
+![Average Tip by Year](figures/phase2/result_avg_tip_by_year.png)
 
 **Figure 11. Average tip by year, Yellow Taxi vs. rideshare, 2019–2025.**
 
 Average Yellow Taxi tips rose from about $2.22 in 2019 to a peak of about $3.59 in 2023 before easing to about $3.04 in 2025. Average rideshare tips were much lower throughout, rising steadily from about $0.62 in 2019 to about $1.19 in 2025.
 
-![Base Fare per Mile by Year](figures/result_fare_per_mile_by_year.png)
+![Base Fare per Mile by Year](figures/phase2/result_fare_per_mile_by_year.png)
 
 **Figure 12. Base fare per mile by year, Yellow Taxi vs. rideshare, 2019–2025.**
 
