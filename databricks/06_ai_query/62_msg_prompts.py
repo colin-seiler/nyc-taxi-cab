@@ -3,6 +3,9 @@
 import json
 import re
 
+import os
+import sys
+sys.path.append(os.path.abspath(".."))  # msg_config.py sits in databricks/
 from msg_config import N_DAYS
 
 def widget(name, default):

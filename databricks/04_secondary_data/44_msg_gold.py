@@ -4,6 +4,9 @@ import re
 
 from pyspark.sql import functions as F
 
+import os
+import sys
+sys.path.append(os.path.abspath(".."))  # msg_config.py sits in databricks/
 from msg_config import EXCLUDED_REFERENCE_DAYS, FIRST_DAY, LAST_DAY, N_DAYS, N_MONTHS, N_TEST_DAYS, REFERENCE_YEAR, ZONE
 
 def widget(name, default):
