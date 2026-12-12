@@ -395,9 +395,3 @@ fig = plot_cheaper_bars(by_zone, zone_labels, "Pickup zones where the app is che
 plt.show()
 # COMMAND ----------
 # MAGIC %md
-# MAGIC ## Final interpretation (complete after running)
-# MAGIC - State the actual scope and cleaning counts from the outputs above.
-# MAGIC - Use case A: give matched-fare differences, validation-selected model and held-out test errors.
-# MAGIC - Use case B: give actual airport/zone service shares, wet/dry comparison and caveats.
-# MAGIC - Explain whether prior-day weather improved model performance, and how AI output was checked.
-# MAGIC - Include unsuccessful attempts, runtime limitations, and one practical recommendation per use case.

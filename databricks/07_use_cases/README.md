@@ -4,11 +4,11 @@
 
 **A: Which service tends to have lower observed/predicted base fare for similar trips?**
 
-Our goal is to really dig in and understand the value of taxis vs rideshares within a bustling area like Manhattan.
+Our goal is to really dig in and understand the value of taxis vs rideshares within a bustling area like Manhattan. For the same trip (same month, pickup zone, dropoff borough, hour and half-mile distance band), is the taxi, Uber or Lyft cheaper on base fare? Across all trips the apps look cheaper, but that compares different trips. A rider choosing a service needs the like-for-like answer. Cohorts come from the gold_fare_routes and ref_zones where we have at least 30 trips per service. We use a random forest trained on the gold_model_weather. Across 700k+ matched cohorts uber costs more in 91.6% of them while Lyft costs more in 84.2%. Apps do win in some cohorts in Queens to Manhattan and Queens to Queens, most trips that cross between boroughs or travel great distances. The pooled picture reverses once we take a closer look (Simpson's Paradox). Within Manhattan the taxi is almost always cheaper on base fare while the apps compete on outer-borough routes. Generally the convenience of the apps is what we believe to be the reason of use.
 
 **B: How does observed usage mix at JFK, LGA, EWR and Penn/MSG vary across weather and weekday?**
 
-Our goal is to see if we can derive some signal from weather across weekdays at big pickup locations.
+These are the biggest pickup hubs, and weather is a common reason people give for switching services. It also tests whether the secondary data adds any signal. Daily pickups per zone and service from gold_zone_weather, joined to Open-Meteo daily precipitation for Central Park. A day is wet at 1 mm or more of rain: 897 wet days and 1,629 dry days. There's no model here, and the AI reviews in 06 describe the unusual days. After splitting our data the change in pickups is generally small, and not any sort of indication of any actual change. We learned rain barely changes the mix of services or volumes, we also mainly worked across JFK, LGA, and EWR, large airports where a customer is safe inside and has to travel a long distance. This is a useful negative result, riders generally ignore if there is rain or weather issues.
 
 ## Inputs
 Stages 03–06. A uses `uc_fare_monthly`, `model_metrics`, `model_scenarios`. B uses observed daily completed trips by pickup zone/service and joined weather. Existing model and AI tables provide evidence.

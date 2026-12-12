@@ -12,8 +12,6 @@ TLC Yellow Taxi and HVFHV monthly Parquet files, downloaded into the `raw_tlc` v
 Bronze Delta tables retain all fields with case-normalized names, compatible numeric types and local timestamps. No filtering is applied. A completed monthly Delta partition is replaced on reruns, not appended. `run_scope` and `bronze_manifest` are published only once all requested files succeed.
 
 ## What we tried
-Direct cloud download vs upload is an implementation alternative, not an observed result yet.
-
 We download all files directly to our catalog using `01_bronze_ingest`. Our process reads our input months, downloads any missing files from our range, and places the files in a newly mad `raw_tlc` volume if it is missing.
 
 ## What worked and what didn't

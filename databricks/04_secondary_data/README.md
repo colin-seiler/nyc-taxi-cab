@@ -12,7 +12,7 @@ Stage 03, `taxi_zone_lookup.csv` and `nyc_weather_daily.csv` in `raw_tlc`. The b
 Join once per local calendar date, verify no duplicate dates and complete coverage. Retrospective daily rain totals are used for descriptive comparisons only. For modeling, use previous-day weather as a predictor known before departure, not same-day final totals (future information).
 
 ## What we tried
-We will compare models with and without weather on identical splits.
+We compared models with and without weather on identical splits.
 
 ## What worked and what didn't
 MSG data was generally messy, and there was a few issues with pulling data. We had to fix a set of tables, make sure we did not repull headers on repeating data, and make sure we did not include anthem data in our setlist.fm api pull.

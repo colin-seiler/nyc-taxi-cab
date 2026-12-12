@@ -1,6 +1,6 @@
 # NYC Yellow Taxi vs Rideshare — EAS 587 Phase 3 implementation kit
 
-This is an **unexecuted implementation draft**, not a completed submission. It follows the eight required Databricks stages. Copy the `databricks/` folder and `download_inputs.py` into the existing Phase 2 repository without replacing the old files. Team: Hwimyeong Baek and Colin Seiler. The existing Phase 2 report covers February 2019–December 2025, and the repository defaults to 2025 for reproducibility; this kit supports that entire historical range. Start with three months only as a smoke test; the final run must match the agreed project scope and disclose any limits. Do not report smoke-test results as full historical results.
+Copy the `databricks/` folder and `download_inputs.py` into the existing Phase 2 repository without replacing the old files. Team: Hwimyeong Baek and Colin Seiler. The existing Phase 2 report covers February 2019–December 2025, and the repository defaults to 2025 for reproducibility; this kit supports that entire historical range. Start with three months only as a smoke test; the final run must match the agreed project scope and disclose any limits. Do not report smoke-test results as full historical results.
 
 ## Quick start
 1. Open Databricks and select a writable Unity Catalog catalog (the notebook defaults to current catalog). Create/import a Git folder or import the source notebooks manually. The `.py` files start with `# Databricks notebook source`. In a Git folder they are recognized as notebooks. Keep all eight folders and READMEs in GitHub.
@@ -28,5 +28,3 @@ This is an **unexecuted implementation draft**, not a completed submission. It f
 - Secondary data: https://open-meteo.com/en/docs/historical-weather-api (daily Central Park-area reanalysis, prior-day variables for modeling).
 - AI function: https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_query
 - Free Edition limits: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
-
-No model scores, AI output, weather effect, or Databricks runtime were observed while creating this kit. Review the notebooks and fill actual evidence in each stage. The implementation uses Spark for data engineering and bounded scikit-learn training inside Databricks. No credentials or cloud configuration are included.

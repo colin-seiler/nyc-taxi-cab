@@ -4,9 +4,41 @@ NYC Taxi Cab Data Science Project for UB 587
 # NYC Yellow Taxi Trip Analysis
 
 EAS 587 - Data-Intensive Computing
-Phase 2: Data Cleaning, Processing, and Exploratory Data Analysis
 
-## Project Overview
+## Phase 3 Overview
+
+Each part of the Phase 3 overview can piecewise be found in each individual README in the databricks folder.
+
+### Quick start
+1. In Databricks, pick a Unity Catalog catalog you can write to. Import this repository as a Git folder, or import the notebooks one by one. The `.py` files start with `# Databricks notebook source`, so Databricks opens them as notebooks. Attach serverless compute and run `databricks/01_bronze_ingest/01_bronze_ingest.py`. It creates the schema `taxi_phase3` and the volume `raw_tlc`, and downloads the TLC files for 2019-02 to 2025-12 into the volume. You can also create a job within databricks, attaching jobs and tasks in the process
+2. If the download fails, run `python download_inputs.py` on your own computer. It saves the trip files, the TLC zone lookup and the daily weather CSV to `phase3_inputs/`. Upload them to `raw_tlc` (Catalog, your catalog, `taxi_phase3`, `raw_tlc`, Upload), set the `download_if_missing` widget to `no` and rerun stage 01. If the trip files downloaded fine, `python download_inputs.py --reference-only` fetches only the two CSVs that stage 04 needs. Raw data never goes to GitHub.
+3. Run stages 02 to 08 in order with the same catalog and schema, either notebook by notebook or through the pipeline job in Jobs & Pipelines. Each stage overwrites its tables, so two people should not run into the same schema at once. Stage 04's MSG notebooks need a setlist.fm API key in secret scope `msg_events` under the name `setlistfm_api_key`. Stage 05 needs scikit-learn and joblib alongside numpy and pandas. Stage 06 needs access to an `ai_query` endpoint; the default is `system.ai.gpt-oss-20b`, set in `databricks/msg_config.py`. Rerun every stage after changing the month range.
+
+### Run order and outputs
+| Stage | Notebooks | Tables and files produced |
+|---|---|---|
+| 01_bronze_ingest | `01_bronze_ingest.py` | `bronze_yellow`, `bronze_rideshare`, `bronze_manifest`, `run_scope`, original Parquet files in `raw_tlc` |
+| 02_silver_clean | `02_silver_clean.py` | `silver_yellow`, `silver_rideshare`, `quality_yellow`, `quality_rideshare` |
+| 03_gold_build | `03_gold_build.py` | `gold_monthly`, `gold_hourly`, `gold_zone_daily`, `gold_route_fares`, `gold_model_sample` |
+| 04_secondary_data | `04_secondary_data.py`, then `41_msg_pull_raw_events.py` to `44_msg_gold.py` | `ref_zones`, `ref_weather`, `gold_zone_weather`, `gold_model_weather`; MSG events: `bronze_knicks`, `bronze_rangers`, `bronze_big_east`, `bronze_ncaa`, `bronze_ufc`, `bronze_concerts`, `silver_msg_events`, `gold_msg_hourly`, `gold_msg_days` |
+| 05_modeling | `05_modeling.py` | `model_metrics`, `model_selection`, `model_scenarios`, `fare_model.joblib` in `raw_tlc` |
+| 06_ai_query | `06_ai_query.py`, then `61_msg_reference_profiles.py` to `63_msg_ai_query.py` | `ai_inputs`, `ai_v1_raw`, `ai_v2_raw`, `ai_v1_review`, `ai_v2_review`, `ai_prompt_metrics`, `ai_selected_review`; MSG: `gold_msg_profiles`, `gold_msg_baseline`, `gold_msg_prompts`, `gold_msg_prompt_formats`, `gold_msg_ai_raw`, `gold_msg_ai_review` |
+| 07_use_cases | `07_use_cases.py` | `uc_matched_fares`, `uc_fare_monthly`, `uc_airport_weather` |
+| 08_dashboard_results_story | `08_dashboard_results_story.py` | results tables and the presentation figures, shown inline |
+
+### Sources
+- TLC trip records (Yellow Taxi and HVFHV) and the taxi zone lookup: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+- Daily weather for Central Park (mean temperature and precipitation), Open-Meteo historical archive: https://open-meteo.com/en/docs/historical-weather-api
+- MSG events, pulled in `41_msg_pull_raw_events.py`:
+  - Knicks games, Basketball Reference: https://www.basketball-reference.com/teams/NYK/
+  - Rangers games, NHL schedule API: https://api-web.nhle.com/v1/club-schedule-season/NYR/
+  - Big East and NCAA men's basketball tournaments, Wikipedia: https://en.wikipedia.org/wiki/Big_East_men%27s_basketball_tournament and https://en.wikipedia.org/wiki/NCAA_Division_I_men%27s_basketball_tournament
+  - UFC events, Wikipedia: https://en.wikipedia.org/wiki/List_of_UFC_events
+  - Concerts at MSG, setlist.fm API (needs a key): https://api.setlist.fm/docs/1.0/index.html
+- Databricks `ai_query`: https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_query
+- Databricks Free Edition limits: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+
+## Phase 2 Overview
 
 This project analyzes NYC Yellow Taxi trip data, with support for High Volume For-Hire Vehicle (rideshare: Uber/Lyft) trip data as well.
 

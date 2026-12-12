@@ -29,6 +29,6 @@ In total our AI prompts for the MSG idea did not work at all. In future endeavor
 - `ai_selected_review` displayed in 07 and 08 as our final outputs
 
 ## How to reproduce (run order, widgets, dependencies)
-Run in Databricks after stage 04. If `system.ai.gpt-oss-20b` is unavailable, replace `ai_endpoint` with the exact available chat foundation endpoint from your workspace. Free Edition limits may require a different endpoint or a smaller batch. Do not mark this requirement completed if inference fails.
+Run in Databricks after stage 04. If `system.ai.gpt-oss-20b` is unavailable, replace `ai_endpoint` with the exact available chat foundation endpoint from your workspace. Free Edition limits may require a different endpoint or a smaller batch.
 
 Run order: `06_ai_query.py` (anomaly captions), then the MSG experiment `61_msg_reference_profiles.py` to `63_msg_ai_query.py`. 61 needs `44_msg_gold.py` from stage 04. Shared MSG settings, including the model name, are in `databricks/msg_config.py`.
