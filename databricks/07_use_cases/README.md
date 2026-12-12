@@ -1,11 +1,14 @@
 # 07 Use cases
 
 ## What this stage does and why
-To fill: one line on why these use cases were picked, and use case C (MSG events).
 
-**A: Which service tends to have lower observed/predicted base fare for similar trips?** Important for a future fare-comparison tool.
+**A: Which service tends to have lower observed/predicted base fare for similar trips?**
+
+Our goal is to really dig in and understand the value of taxis vs rideshares within a bustling area like Manhattan.
 
 **B: How does observed usage mix at JFK, LGA, EWR and Penn/MSG vary across weather and weekday?**
+
+Our goal is to see if we can derive some signal from weather across weekdays at big pickup locations.
 
 ## Inputs
 Stages 03–06. A uses `uc_fare_monthly`, `model_metrics`, `model_scenarios`. B uses observed daily completed trips by pickup zone/service and joined weather. Existing model and AI tables provide evidence.
@@ -16,17 +19,15 @@ Stages 03–06. A uses `uc_fare_monthly`, `model_metrics`, `model_scenarios`. B 
 **B:** compare mean daily trips and service shares for wet/dry days within weekdays. This does not measure wait time or supply and has selection/coverage bias. EWR is outside NYC and may be underrepresented; missing zone-days with no observed trips are not treated as confirmed zero. Penn/MSG uses its shared TLC zone, not the individual venue. Use AI-selected anomaly explanations after manual review to help communicate notable observations, not to infer why they occurred. Weather association may be confounded by year/season/events.
 
 ## What we tried
-A failed cohort threshold is an experiment to document, not a reason to hide data.
-
-To fill.
+A failed cohort threshold is an experiment to document, not a reason to hide data. 
 
 ## What worked and what didn't
-To fill: for A, actual dollar differences, model error and limits. For B, real counts, patterns and caveats.
+Generally adding rain to our model did not produce much of a verifiable difference in predictability.
 
 ## Outputs (tables, counts)
-`uc_matched_fares`, `uc_fare_monthly`, `uc_airport_weather`.
-
-To fill: row counts.
+- `uc_matched_fares` one row per matched cohort, used by next table 
+- `uc_fare_monthly` per month matched cohort counts and mean uber and lyft gaps
+- `uc_airport_weather` mean daily pickups and each services share of the three airports, used in display in 07, 08
 
 ## How to reproduce (run order, widgets, dependencies)
-Run after stages 03–06, same catalog/schema.
+Run after stages 03–06, same catalog/schema. In notebook or pipeline.

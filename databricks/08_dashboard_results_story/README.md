@@ -10,10 +10,10 @@ All prior stages.
 For each `display()` result, create the suggested native Databricks visualization using the result's visualization tab. All AI text shown must be manually reviewed before presentation.
 
 ## What we tried
-To fill.
+Generally this file is about building graphs used in our presentation
 
 ## What worked and what didn't
-To fill.
+We attempted a few different graph builds and settled on these as they fully generate the information we need.
 
 ## Outputs (tables, counts)
 Reproducible results notebook and its actual charts/tables; no fake metrics or claims of execution. Export the completed notebook with outputs or screenshots, and update the final narrative with real numerical findings, not placeholders.

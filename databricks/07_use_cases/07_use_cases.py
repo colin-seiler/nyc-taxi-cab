@@ -36,9 +36,23 @@ def save(df, name):
 
 # Use case A: compare base fare on matched route/time/distance cohorts
 
-# A cohort is one month, pickup zone, dropoff zone, pickup hour and half-mile distance band.
-COHORT_KEY = ["source_month", "pickup_zone", "dropoff_zone", "pickup_hour", "distance_band"]
-routes = load("gold_route_fares").where("trips >= 30")  # each service needs at least 30 trips in a cohort
+# A cohort is one month, pickup zone, dropoff borough, pickup hour and half-mile distance band.
+COHORT_KEY = ["source_month", "pickup_zone", "dropoff_borough", "pickup_hour", "distance_band"]
+dropoff_boroughs = load("ref_zones").select(
+    F.col("zone_id").alias("dropoff_zone"),
+    F.col("borough").alias("dropoff_borough"),
+)
+# Pool zone cells into borough cohorts. Weighting by trips gives the exact mean fare of the pooled trips.
+routes = (
+    load("gold_route_fares")
+    .join(dropoff_boroughs, "dropoff_zone", "inner")
+    .groupBy(*COHORT_KEY, "service")
+    .agg(
+        F.sum("trips").alias("trips"),
+        (F.sum(F.col("trips") * F.col("mean_base_fare")) / F.sum("trips")).alias("mean_base_fare"),
+    )
+    .where("trips >= 30")  # each service needs at least 30 trips in a cohort, applied after pooling
+)
 
 # Inner joins keep only cohorts where all three services meet the minimum.
 matched = routes.where("service = 'Yellow Taxi'").select(
